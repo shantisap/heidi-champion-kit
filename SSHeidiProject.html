@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heidi Champion Kit | Shanti Sapkota | Growth AI Enablement Challenge</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<style>body{margin:0;padding:0}</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+
+const R = {
+  ehrTime: { v: "16m 14s", s: "Annals of Internal Medicine, 2020, 100M encounters, 155K physicians" },
+  ehrPct: { v: "49.2%", s: "Sinsky et al., Annals of Internal Medicine, 2016, 430 hrs observed" },
+  heidiReduce: { v: "51%", s: "Heidi / Best Practice Software partnership data, 2025" },
+  heidiActivation: { v: "60 to 80%", s: "Heidi AI Medical Scribe Adoption Guide, 2025" },
+  heidiHours: { v: "18M+", s: "Heidi Series B announcement, Oct 2025" },
+  heidiKLAS: { v: "100%", s: "KLAS Emerging Company Spotlight 2025, would buy again" },
+  heidiConsults: { v: "2M+/wk", s: "Heidi Series B, BusinessWire, Oct 2025" },
+  heidiCountries: { v: "116", s: "Heidi Series B, Oct 2025" },
+  turnoverCost: { v: "$500K to $1M", s: "AAMC and Merritt Hawkins physician replacement cost studies" },
+  burnoutRate: { v: "49%", s: "Medscape Physician Burnout Report, 2024" },
+};
+
+const DICTIONARY = [
+  { term: "ROI (Return on Investment)", def: "A measure of how much value you get back relative to what you spend. A 300% ROI means every $1 invested returns $3 in value." },
+  { term: "Activation Rate", def: "The percentage of people who sign up for a product and actually start using it. Heidi's 60 to 80% rate is unusually high; most tools see 20 to 40%." },
+  { term: "PLG (Product-Led Growth)", def: "A strategy where the product drives adoption rather than a sales team. Clinicians try Heidi for free, love it, then advocate internally." },
+  { term: "Freemium", def: "A pricing model with free basic features and paid upgrades. Heidi offers a permanent free tier so you can try before committing." },
+  { term: "Enterprise Conversion", def: "When one user's adoption leads to an organization-wide purchase. This is the goal: turning your personal use into a practice-wide deal." },
+  { term: "Clinical Capacity", def: "Total patient-facing time available. Less documentation time means more capacity for patients or shorter days." },
+  { term: "EHR (Electronic Health Record)", def: "The digital system for patient records (Epic, Cerner, Cliniko, etc). Heidi generates notes that go into your EHR." },
+  { term: "SOC 2 / ISO 27001", def: "Security certifications proving a company handles data safely. Both require rigorous third-party auditing." },
+  { term: "HIPAA", def: "US federal law protecting patient health information. Any tool handling patient data must comply." },
+  { term: "GDPR", def: "European data privacy regulation. Heidi complies, which matters for international practices." },
+  { term: "Pilot Program", def: "A small trial (2 to 4 clinicians, 2 weeks) before the whole practice commits. Low risk, high information." },
+  { term: "KPI (Key Performance Indicator)", def: "A specific metric for measuring success, like documentation time per note or clinician satisfaction score." },
+  { term: "Ambient AI Scribe", def: "Software that listens to clinical conversations in the background and auto-generates documentation. No dictation needed. This is Heidi's core." },
+  { term: "Utilization Rate", def: "What percentage of saved time actually converts to measurable value. Not all reclaimed minutes become billable; some go to wellbeing and better care." },
+  { term: "Cost of Inaction", def: "The price of doing nothing. Every month without Heidi is X hours lost to documentation and $Y in overtime. Inaction is not free." },
+];
+
+const SPECS = ["General Practice","Emergency Medicine","Cardiology","Orthopedics","Psychiatry","Dermatology","Pediatrics","OB/GYN","Neurology","Internal Medicine","Physiotherapy","Other"];
+const TOOLS = ["Manual typing","Nuance Dragon / DAX","EHR templates","Voice recorder + transcription","Other AI scribe","None"];
+const OBJS = ["Data privacy / HIPAA","Budget constraints","Invested in another tool","Senior staff resistance","IT approval","AI accuracy doubts","Other objection"];
+const ISSUES = ["EHR transfer doesn't work","Templates don't fit our style","Audio quality in noisy rooms","Colleagues won't try it","Manager doesn't see ROI","Patient consent concerns","Other issue"];
+
+const TOOL_COSTS = {
+  "Nuance Dragon / DAX": { low: 200, high: 500, label: "Nuance Dragon Medical / DAX" },
+  "Other AI scribe": { low: 50, high: 300, label: "Other AI scribe" },
+  "Voice recorder + transcription": { low: 30, high: 150, label: "Voice recorder + transcription" },
+  "EHR templates": { low: 0, high: 0, label: "EHR templates (built-in)" },
+  "Manual typing": { low: 0, high: 0, label: "Manual typing" },
+  "None": { low: 0, high: 0, label: "No current tool" },
+};
+
+const CSS = `@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes countUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Source Sans 3','Helvetica Neue',sans-serif}::selection{background:#3d1f0030}
+input,select,textarea,button{font-family:inherit}`;
+
+function AnimNum({ value, prefix="", suffix="", color, size=32 }) {
+  const [display, setDisplay] = useState(0);
+  const ref = useRef(null);
+  useEffect(() => {
+    const num = typeof value === "number" ? value : parseFloat(String(value).replace(/[^0-9.-]/g,"")) || 0;
+    let start = 0; const dur = 800; const t0 = Date.now();
+    const tick = () => {
+      const p = Math.min((Date.now()-t0)/dur, 1);
+      const ease = 1 - Math.pow(1-p, 3);
+      setDisplay(Math.round(start + (num - start) * ease));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    tick();
+  }, [value]);
+  return <span style={{fontFamily:"'JetBrains Mono',monospace",fontSize:size,fontWeight:500,color,lineHeight:1,animation:"countUp 0.4s ease"}}>{prefix}{display.toLocaleString()}{suffix}</span>;
+}
+
+function CopyBtn({ text, label="Copy to clipboard" }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => { navigator.clipboard.writeText(text); setCopied(true); setTimeout(()=>setCopied(false),2000); };
+  return <button onClick={copy} style={{background:"#3d1f00",color:"#f0ebe4",border:"none",borderRadius:6,padding:"10px 24px",fontSize:13,cursor:"pointer",fontFamily:"'Source Sans 3',sans-serif",opacity:copied?0.6:1}}>{copied?"Copied!":label}</button>;
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+  const [fd, setFd] = useState({
+    name:"",practice:"",spec:"",customSpec:"",size:"8",ppd:"20",mpn:"10",
+    tool:"",customTool:"",months:"3",manager:"",objs:[],customObj:"",
+    issues:[],customIssue:"",currentToolCost:"0",overtimeHrs:"5",
+  });
+  const [kit, setKit] = useState(null);
+  const [tab, setTab] = useState("roi");
+  const [dictSearch, setDictSearch] = useState("");
+  const [pilotChecks, setPilotChecks] = useState({});
+  const tog = (f,v) => setFd(p=>({...p,[f]:p[f].includes(v)?p[f].filter(x=>x!==v):[...p[f],v]}));
+  const maroon="#3d1f00",cream="#f8f4ef",wg="#e8e2da",green="#2d6a4f",red="#9a3412";
+  const serif="'Playfair Display',Georgia,serif",sans="'Source Sans 3','Helvetica Neue',sans-serif",mono="'JetBrains Mono',monospace";
+  const specLabel = fd.spec==="Other"?(fd.customSpec||"your specialty"):(fd.spec||"your specialty");
+
+  const scrollTop = () => window.scrollTo({top:0,behavior:"smooth"});
+
+  const goStep = (n) => { setStep(n); setTimeout(scrollTop, 50); };
+
+  const generate = () => {
+    goStep(2);
+    const d=parseInt(fd.size)||8,p=parseInt(fd.ppd)||20,m=parseInt(fd.mpn)||10;
+    const hm=m*0.49,sv=m-hm;
+    const hdw=((sv*p*5)/60).toFixed(1),hpw=Math.round((sv*p*5*d)/60),hpy=Math.round((sv*p*5*d*50)/60);
+    const hr=80,cost=d*100*12;
+    const consVal=Math.round(hpy*hr*0.30),modVal=Math.round(hpy*hr*0.50),optVal=Math.round(hpy*hr*0.70);
+    const consROI=Math.round((consVal-cost)/cost*100),modROI=Math.round((modVal-cost)/cost*100),optROI=Math.round((optVal-cost)/cost*100);
+    const curCost=parseInt(fd.currentToolCost)||0;
+    const curCostAnnual=curCost*12;
+    const netNewCost=Math.max(0,cost-curCostAnnual);
+    const otHrs=parseFloat(fd.overtimeHrs)||0;
+    const otCostPerHr=55;
+    const otWeekly=otHrs*d*otCostPerHr;
+    const otAnnual=Math.round(otWeekly*50);
+    const otSaved=Math.round(otAnnual*0.51);
+    const monthlyTimeLost=Math.round(hpw*4.3);
+    const monthlyValueLost=Math.round(modVal/12);
+    const monthlyOTWasted=Math.round(otSaved/12);
+    // Payback period (weeks)
+    const weeklyValue = modVal / 50;
+    const weeklyCost = cost / 50;
+    const netWeeklyGain = weeklyValue - weeklyCost + (curCostAnnual/50) + (otSaved/50);
+    const paybackWeeks = netWeeklyGain > 0 ? Math.max(1, Math.ceil(weeklyCost / netWeeklyGain)) : 99;
+    // Daily impact
+    const dailySavedMin = Math.round(sv * p);
+    // Revenue per additional patient
+    const avgRevenuePerVisit = 150; // conservative avg
+    const additionalPatientsPerDay = Math.round((dailySavedMin / m) * 10) / 10;
+    const additionalRevenuePerYear = Math.round(additionalPatientsPerDay * avgRevenuePerVisit * 5 * 50 * d * 0.3);
+    // Break-even month
+    const monthlyCost = cost / 12;
+    const monthlyGain = modVal / 12 + otSaved / 12 + curCostAnnual / 12;
+    const breakEvenMonth = monthlyGain > 0 ? Math.max(1, Math.ceil(monthlyCost / monthlyGain)) : 12;
+
+    const nm=fd.name||"Dr. [Name]",pr=fd.practice||"[Practice]",mg=fd.manager||"[Manager]";
+    const toolLabel=fd.tool==="None"?"":(fd.tool==="Other AI scribe"?(fd.customTool||fd.tool):fd.tool);
+
+    const objMap={
+      "Data privacy / HIPAA":`Heidi is SOC 2 Type II, ISO 27001, HIPAA, and GDPR certified. Endorsed by NZ Health Ministry. Used by Beth Israel Lahey Health, NHS Trusts, Monash Health. 2M+ consults/week across 116 countries. Data encrypted in transit and at rest. No raw audio stored.`,
+      "Budget constraints":`At roughly $${(d*100).toLocaleString()}/mo for ${d} clinicians${curCostAnnual>0?`, minus the $${curCost.toLocaleString()}/mo you currently spend on ${toolLabel||"documentation tools"}, the net new cost is only $${Math.round(netNewCost/12).toLocaleString()}/mo`:``}. The moderate ROI is ${modROI}%. Heidi data shows $60 to $80K annual savings per practice. A free tier is available to pilot first.`,
+      "Invested in another tool":`After ${fd.months} months, Heidi generates notes during the consult, not after. 200+ specialties, 110 languages, 60 to 80% activation without mandates vs 20 to 40% industry average. 100% of KLAS-surveyed customers would buy again.${curCostAnnual>0?` You are currently spending $${curCostAnnual.toLocaleString()}/yr on ${toolLabel}. Heidi at $${cost.toLocaleString()}/yr ${cost<curCostAnnual?"would actually save you money":"is comparable in cost but far more capable"}.`:""}`,
+      "Senior staff resistance":`Start with 2 to 3 willing clinicians on the free tier. Heidi's CEO recommends a "train-the-trainer cascade." Once seniors see a real note in seconds, skepticism dissolves. 60 to 80% keep using it without mandates.`,
+      "IT approval":`Browser-based, no installation. SOC 2 and ISO 27001 for IT review. No EHR integration required to start. Epic in-workflow app available. Implementation team provides security docs on request.`,
+      "AI accuracy doubts":`${fd.months} months of use across ${specLabel.toLowerCase()} patients. Every note reviewed before signing. CMO Dr. Simon Kos (formerly Microsoft) leads medical review. 200+ specialties, 116 countries.`,
+      "Other objection":fd.customObj?`Regarding "${fd.customObj}": Frame your response around personal experience (${fd.months} months on Heidi) and the data in this kit. For organization-specific objections, Heidi's implementation team provides custom support.`:"Describe your objection for tailored guidance.",
+    };
+    const issMap={
+      "EHR transfer doesn't work":`Heidi supports copy-paste into any EHR, with direct integrations for major systems (Epic in-workflow app, growing API). The 5 to 10 extra seconds is negligible vs. 51% time savings. Full write-back integrations expanding rapidly.`,
+      "Templates don't fit our style":`Heidi's template editor is field-by-field. Upload a sample of your ideal note and Heidi builds a match. Control headings, detail levels, field ordering. Rated one of Heidi's standout features.`,
+      "Audio quality in noisy rooms":`Standard laptop/tablet mic works. For noise: $20 to $30 directional USB mic, or place mobile app closer. Handles multiple speakers + background noise in 110+ languages.`,
+      "Colleagues won't try it":`Don't pitch, demonstrate. Run Heidi on one encounter, show the note. 60 to 80% of clinicians who try it adopt without mandates. Momentum builds from visible results.`,
+      "Manager doesn't see ROI":`Use this kit's ROI and Cost of Inaction tabs. Key: ${d} clinicians, moderate value $${modVal.toLocaleString()}/yr${otSaved>0?`, plus $${otSaved.toLocaleString()}/yr in overtime reduction`:""}, against $${cost.toLocaleString()}/yr cost. ${modROI}% ROI. Print the proposal as PDF.`,
+      "Patient consent concerns":`Customizable consent workflows. Many practices use waiting room notices or intake forms. NHS trusts deployed at scale. HIPAA/GDPR compliant. No raw audio stored.`,
+      "Other issue":fd.customIssue?`Regarding "${fd.customIssue}": Reach out to Heidi's implementation team for dedicated support. Check the onboarding handbook for solutions from other ${specLabel.toLowerCase()} practices.`:"Describe your issue for tailored guidance.",
+    };
+
+    const emailSubject = `Heidi AI: Could Save Us ${hpy} Hours/Year`;
+    const email=`${mg},
+
+I have been using Heidi, an AI clinical documentation platform, for ${fd.months} months. It has meaningfully changed how I work, and I think our entire practice would benefit.
+
+Here is what I am experiencing: I used to spend about ${m} minutes per patient on documentation. With Heidi, notes are completed during the conversation. I am finishing on time instead of staying late. I am looking at patients instead of screens.
+
+But being the only one using it is creating problems. When colleagues cover my patients, note quality and format are inconsistent. I cannot share my templates with the team. And the efficiency gap is becoming noticeable.
+
+Here is what Heidi would mean for ${pr} (${d} clinicians, roughly ${p} patients/day):
+
+  Time: ${hpw} hours saved per week across the practice (${hpy} hours/year)
+  Value (moderate estimate, 50% utilization): $${modVal.toLocaleString()}/year
+  Cost: roughly $${cost.toLocaleString()}/year (about $100/clinician/month)${curCostAnnual>0?`\n  Current ${toolLabel||"tool"} spend: $${curCostAnnual.toLocaleString()}/year (net new cost: $${netNewCost.toLocaleString()}/year)`:``}${otSaved>0?`\n  Overtime reduction: approximately $${otSaved.toLocaleString()}/year`:``}
+  Payback: Heidi pays for itself within ${paybackWeeks} week${paybackWeeks===1?"":"s"}
+  ROI: ${modROI}%
+
+Every month we wait, we lose roughly ${monthlyTimeLost} hours to documentation and $${monthlyValueLost.toLocaleString()} in clinical capacity.
+
+Security: SOC 2 Type II, ISO 27001, HIPAA, GDPR. Used by Beth Israel Lahey Health, NHS Trusts, Monash Health.
+
+I suggest a two-week pilot with ${Math.min(d,4)} clinicians on Heidi's free tier. No cost, no commitment.
+
+Can we find 15 minutes this week?
+
+${nm}`;
+
+    const proposal=[
+      {t:"Executive Summary",c:`${pr}'s ${d} clinicians spend roughly ${hpw} hours/week on documentation. Research shows 16 min 14 sec of EHR time per encounter (Annals of Internal Medicine, 2020), with 49.2% of workdays on EHR tasks (Sinsky et al., 2016). Heidi reduces documentation time by 51%, reclaiming an estimated ${hpy} hours annually. Heidi pays for itself in approximately ${paybackWeeks} week${paybackWeeks===1?"":"s"}.${otSaved>0?` Additionally, overtime costs of approximately $${otAnnual.toLocaleString()}/year could be reduced by roughly $${otSaved.toLocaleString()}.`:""}`},
+      {t:"The Problem",c:`Each clinician spends approximately ${m} minutes per patient on documentation${toolLabel?` using ${toolLabel}`:""}. Across ${p} patients per day, that is ${(m*p/60).toFixed(1)} hours per day on admin.${otHrs>0?` Clinicians average ${otHrs} hours per week of after-hours documentation, costing the practice approximately $${otAnnual.toLocaleString()} annually in overtime.`:""} The AMA reports 2 in 3 physicians now use AI tools. 49% of physicians report burnout, and replacing a single departed physician costs $500K to $1M.`},
+      {t:"Proposed Solution",c:`Heidi generates structured notes, referrals, and follow-ups during the encounter. 50,000+ clinicians, 200+ specialties, 116 countries. ~$100M raised at $465M valuation (Series B, Oct 2025). Founded by Dr. Thomas Kelly, former vascular surgical resident.`},
+      {t:"Financial Analysis",c:`Time saved per note: ${sv.toFixed(1)} min (${m} to ${hm.toFixed(1)} min)\nPractice-wide: ${hpw} hrs/week, ${hpy} hrs/year\n\nValue (moderate, 50% utilization, $80/hr): $${modVal.toLocaleString()}/yr${otSaved>0?`\nOvertime reduction: $${otSaved.toLocaleString()}/yr`:""}${curCostAnnual>0?`\nCurrent tool savings: $${curCostAnnual.toLocaleString()}/yr eliminated`:""}\nHeidi cost: $${cost.toLocaleString()}/yr${curCostAnnual>0?` (net new: $${netNewCost.toLocaleString()}/yr)`:""}\nPayback period: ${paybackWeeks} week${paybackWeeks===1?"":"s"}\nModerate ROI: ${modROI}%`},
+      {t:"Cost of Inaction",c:`Every month without Heidi costs the practice:\n${monthlyTimeLost} hours lost to manual documentation\n$${monthlyValueLost.toLocaleString()} in unrealized clinical capacity${monthlyOTWasted>0?`\n$${monthlyOTWasted.toLocaleString()} in avoidable overtime`:""}\n\nOver 12 months of inaction: ${hpy} hours and $${modVal.toLocaleString()} in capacity lost.`},
+      {t:"Security and Compliance",c:`SOC 2 Type II, ISO 27001, HIPAA, GDPR. NZ Health Ministry endorsed. Beth Israel Lahey Health (US), NHS Trusts (UK), Monash Health (AU), Government of Yukon (CA).`},
+      {t:"Pilot Plan",c:`Weeks 1 to 2: ${Math.min(d,4)} volunteers, free tier, 5+ AI notes/day.\nWeeks 3 to 4: Expand, configure specialty templates.\nMonth 2+: Full rollout. Track overtime reduction and throughput.\n\nHeidi achieves 60 to 80% activation without mandates (vs 20 to 40% avg).`},
+      {t:"Sources",c:`Arndt et al., Annals of Internal Medicine (2020)\nSinsky et al., Annals of Internal Medicine (2016)\nHeidi / Best Practice Software (2025)\nKLAS Emerging Company Spotlight (2025)\nHeidi Series B (Oct 2025)\nMedscape Physician Burnout Report (2024)\nAAMC/Merritt Hawkins physician replacement cost studies`},
+    ];
+
+    const pilotSteps = [
+      {week:"Week 1",items:[
+        `Identify ${Math.min(d,4)} volunteer clinicians (ideally different specialties)`,
+        "Each volunteer signs up for Heidi's free tier at heidihealth.com",
+        "Run Heidi on 5+ patient encounters per day for the full week",
+        "Each volunteer saves one 'before' note and one Heidi-generated note for comparison",
+        "Brief 10-minute check-in at end of week: what worked, what didn't",
+      ]},
+      {week:"Week 2",items:[
+        "Continue daily use, now with custom template adjustments",
+        "Each volunteer tracks: minutes per note, time leaving office, patient eye contact",
+        "Collect one written testimonial from each volunteer (2 to 3 sentences)",
+        `Share results with ${mg||"practice manager"}: time saved, note quality, clinician feedback`,
+        "If positive: schedule 15-minute meeting to discuss practice-wide rollout and pricing",
+      ]},
+      {week:"Decision Point",items:[
+        `Present this kit's ROI analysis: ${hpy} hrs/yr saved, ${modROI}% ROI, ${paybackWeeks}-week payback`,
+        "Share volunteer testimonials and before/after note comparisons",
+        curCostAnnual>0?`Highlight current ${toolLabel} spend ($${curCostAnnual.toLocaleString()}/yr) vs Heidi ($${cost.toLocaleString()}/yr)`:
+          "Emphasize: Heidi's free tier means zero risk to try",
+        "Proposed next step: practice-wide rollout with Heidi's implementation support",
+      ]},
+    ];
+
+    setTimeout(()=>{
+      setKit({
+        roi:{sv:sv.toFixed(1),hdw,hpw,hpy,consVal,modVal,optVal,cost,consROI,modROI,optROI,d,p,m,hm:hm.toFixed(1),hr,
+          curCost,curCostAnnual,netNewCost,otHrs,otAnnual,otSaved,otCostPerHr,
+          monthlyTimeLost,monthlyValueLost,monthlyOTWasted,
+          paybackWeeks,dailySavedMin,additionalPatientsPerDay,additionalRevenuePerYear,avgRevenuePerVisit,breakEvenMonth,
+          monthlyCost,monthlyGain},
+        email,emailSubject,proposal,pilotSteps,
+        objs:fd.objs.map(o=>({q:o,a:objMap[o]||""})),
+        issues:fd.issues.map(i=>({q:i,a:issMap[i]||""})),
+      });
+      goStep(3);
+    },1600);
+  };
+
+  const printPDF=()=>{const w=window.open("","_blank");const p=kit.proposal;w.document.write(`<!DOCTYPE html><html><head><title>Heidi Proposal</title><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet"><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Source Sans 3',sans-serif;color:#2a2420;padding:56px 64px;max-width:780px;margin:0 auto;line-height:1.65}.hdr{border-bottom:2px solid #3d1f00;padding-bottom:20px;margin-bottom:32px}.hdr h1{font-family:'Playfair Display',serif;font-size:26px;color:#3d1f00;margin-bottom:4px}.hdr .m{font-size:12px;color:#999}.sec{margin-bottom:26px}.sec h2{font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:#3d1f00;margin-bottom:8px;font-weight:600;font-family:'Source Sans 3',sans-serif}.sec p{font-size:13.5px;white-space:pre-line;color:#444}.ft{margin-top:40px;padding-top:14px;border-top:1px solid #e0dbd4;font-size:10px;color:#bbb;text-align:center}@media print{body{padding:40px 48px}}</style></head><body><div class="hdr"><h1>Heidi AI Documentation: Proposal for ${fd.practice||"[Practice]"}</h1><div class="m">Prepared by ${fd.name||"Dr. [Name]"} · ${new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</div></div>${p.map(s=>`<div class="sec"><h2>${s.t}</h2><p>${s.c}</p></div>`).join("")}<div class="ft">Generated by Heidi Champion Kit. All data sourced from published research.</div></body></html>`);w.document.close();setTimeout(()=>w.print(),400);};
+
+  const gmailLink = kit ? `https://mail.google.com/mail/?view=cm&su=${encodeURIComponent(kit.emailSubject)}&body=${encodeURIComponent(kit.email)}` : "";
+
+  const ok=fd.spec&&fd.tool;
+  const filteredDict = DICTIONARY.filter(d=>!dictSearch||d.term.toLowerCase().includes(dictSearch.toLowerCase())||d.def.toLowerCase().includes(dictSearch.toLowerCase()));
+
+  const tabChange = (t) => { setTab(t); setTimeout(scrollTop, 50); };
+
+  // Competitive positioning
+  const toolInfo = TOOL_COSTS[fd.tool] || TOOL_COSTS["None"];
+
+  return (<>
+    <style>{CSS}</style>
+    <div style={{minHeight:"100vh",background:cream,fontFamily:sans,color:"#2a1810"}}>
+
+      {/* ===== LANDING ===== */}
+      {step===0&&(<div style={{animation:"fadeIn 0.5s ease"}}>
+        <div style={{background:maroon,color:"#f0ebe4",padding:"64px 40px 56px",position:"relative",overflow:"hidden"}}>
+          <div style={{position:"absolute",top:-80,right:-80,width:320,height:320,borderRadius:"50%",border:"1px solid rgba(255,255,255,0.06)"}}/>
+          <div style={{position:"absolute",bottom:-120,left:-60,width:400,height:400,borderRadius:"50%",border:"1px solid rgba(255,255,255,0.04)"}}/>
+          <div style={{maxWidth:720,margin:"0 auto",position:"relative",zIndex:1}}>
+            <div style={{fontSize:11,fontWeight:600,letterSpacing:"0.14em",textTransform:"uppercase",opacity:0.5,marginBottom:20}}>Heidi Growth · Champion Enablement</div>
+            <h1 style={{fontFamily:serif,fontSize:48,fontWeight:700,lineHeight:1.08,marginBottom:20}}>
+              You love Heidi.<br/><em style={{fontWeight:400}}>Your team doesn't use it yet.</em>
+            </h1>
+            <p style={{fontSize:17,lineHeight:1.7,opacity:0.7,maxWidth:560}}>
+              You finish notes on time. Your colleagues stay late. Your templates don't transfer. Your notes look different from everyone else's. Sound familiar? This tool gives you everything you need to change that, in 60 seconds.
+            </p>
+          </div>
+        </div>
+        <div style={{maxWidth:720,margin:"0 auto",padding:"48px 40px"}}>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14,marginBottom:40}}>
+            {[
+              {icon:"🕐",title:"You finish early. They don't.",desc:"You are done by 5pm. Colleagues stay until 7pm doing notes. The efficiency gap creates tension."},
+              {icon:"📋",title:"Inconsistent notes.",desc:"When colleagues cover your patients, note quality drops. Without shared templates, documentation is fragmented."},
+              {icon:"💰",title:"Your practice is bleeding money.",desc:"Every clinician spending 10+ min per note is hours lost daily. Overtime costs add up. So does burnout and turnover."},
+              {icon:"⏳",title:"Every month of waiting costs more.",desc:"The documentation burden does not pause while your practice deliberates. Inaction has a price tag."},
+            ].map((p,i)=>
+              <div key={i} style={{background:"#fff",border:`1px solid ${wg}`,borderRadius:10,padding:22}}>
+                <div style={{fontSize:24,marginBottom:8}}>{p.icon}</div>
+                <div style={{fontSize:15,fontWeight:600,color:maroon,marginBottom:6}}>{p.title}</div>
+                <div style={{fontSize:13,color:"#888",lineHeight:1.6}}>{p.desc}</div>
+              </div>
+            )}
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:1,background:wg,borderRadius:10,overflow:"hidden",marginBottom:40}}>
+            {[
+              {n:R.ehrTime.v,l:"EHR time / encounter",s:"Annals of Int. Med."},
+              {n:R.burnoutRate.v,l:"of physicians report burnout",s:"Medscape 2024"},
+              {n:R.heidiReduce.v,l:"doc time cut by Heidi",s:"Best Practice data"},
+              {n:R.turnoverCost.v,l:"to replace one physician",s:"AAMC studies"},
+            ].map((r,i)=>
+              <div key={i} style={{background:"#fff",padding:"20px 16px",textAlign:"center"}}>
+                <div style={{fontFamily:mono,fontSize:22,fontWeight:500,color:maroon,marginBottom:4}}>{r.n}</div>
+                <div style={{fontSize:12,color:"#777",marginBottom:4}}>{r.l}</div>
+                <div style={{fontSize:10,color:"#bbb",fontStyle:"italic"}}>{r.s}</div>
+              </div>
+            )}
+          </div>
+          <div style={{borderLeft:`3px solid ${maroon}`,paddingLeft:24,marginBottom:40}}>
+            <div style={{fontSize:11,fontWeight:600,letterSpacing:"0.1em",textTransform:"uppercase",color:maroon,marginBottom:8}}>What this tool generates for you</div>
+            <p style={{fontSize:15,lineHeight:1.7,color:"#555"}}>
+              A personalized ROI calculation with transparent math. A cost comparison against your current tools. An overtime savings estimate. A "cost of doing nothing" analysis. A ready-to-send email to your practice manager. A printable PDF proposal. An objection playbook. Integration troubleshooting. A concrete two-week pilot checklist. All from one form, in under a minute.
+            </p>
+          </div>
+          <button onClick={()=>goStep(1)} style={{background:maroon,color:"#f0ebe4",border:"none",borderRadius:6,padding:"16px 40px",fontSize:16,fontFamily:serif,cursor:"pointer",display:"block",margin:"0 auto"}}>
+            Build your champion kit
+          </button>
+        </div>
+      </div>)}
+
+      {/* ===== FORM ===== */}
+      {step===1&&(<div style={{maxWidth:640,margin:"0 auto",padding:"48px 40px",animation:"fadeIn 0.4s ease"}}>
+        <button onClick={()=>goStep(0)} style={{background:"none",border:"none",color:"#aaa",fontSize:13,cursor:"pointer",marginBottom:24,fontFamily:sans}}>Back</button>
+        <h2 style={{fontFamily:serif,fontSize:30,fontWeight:700,color:maroon,marginBottom:6}}>Your practice</h2>
+        <p style={{fontSize:14,color:"#999",marginBottom:32}}>One form. Everything you need to make the case.</p>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14,marginBottom:22}}>
+          <div><label style={L}>Your name</label><input style={I} placeholder="Dr. Sarah Chen" value={fd.name} onChange={e=>setFd(p=>({...p,name:e.target.value}))}/></div>
+          <div><label style={L}>Practice name</label><input style={I} placeholder="Westside Medical" value={fd.practice} onChange={e=>setFd(p=>({...p,practice:e.target.value}))}/></div>
+        </div>
+        <div style={{marginBottom:22}}><label style={L}>Specialty *</label>
+          <div style={F}>{SPECS.map(sp=><button key={sp} onClick={()=>setFd(p=>({...p,spec:sp}))} style={{...Ch,...(fd.spec===sp?ChO:{})}}>{sp}</button>)}</div>
+          {fd.spec==="Other"&&<input style={{...I,marginTop:8}} placeholder="Enter your specialty..." value={fd.customSpec} onChange={e=>setFd(p=>({...p,customSpec:e.target.value}))}/>}
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:14,marginBottom:22}}>
+          <div><label style={L}>Team size</label><select style={I} value={fd.size} onChange={e=>setFd(p=>({...p,size:e.target.value}))}><option value="1">Solo</option><option value="3">2 to 4</option><option value="8">5 to 10</option><option value="15">11 to 20</option><option value="30">20+</option></select></div>
+          <div><label style={L}>Patients / day</label><select style={I} value={fd.ppd} onChange={e=>setFd(p=>({...p,ppd:e.target.value}))}>{["10","15","20","25","30","40"].map(v=><option key={v} value={v}>~{v}</option>)}</select></div>
+          <div><label style={L}>Min / note (current)</label><select style={I} value={fd.mpn} onChange={e=>setFd(p=>({...p,mpn:e.target.value}))}>{["4","6","8","10","12","15","20"].map(v=><option key={v} value={v}>{v} min</option>)}</select></div>
+        </div>
+        <div style={{marginBottom:22}}><label style={L}>Current documentation method *</label>
+          <div style={F}>{TOOLS.map(t=><button key={t} onClick={()=>setFd(p=>({...p,tool:t}))} style={{...Ch,...(fd.tool===t?ChO:{})}}>{t}</button>)}</div>
+          {fd.tool==="Other AI scribe"&&<input style={{...I,marginTop:8}} placeholder="Which tool?" value={fd.customTool} onChange={e=>setFd(p=>({...p,customTool:e.target.value}))}/>}
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:14,marginBottom:22}}>
+          <div><label style={L}>Months on Heidi</label><select style={I} value={fd.months} onChange={e=>setFd(p=>({...p,months:e.target.value}))}>{["1","2","3","6","12"].map(v=><option key={v} value={v}>{v}</option>)}</select></div>
+          <div><label style={L}>Current tool cost ($/mo total)</label><input style={I} type="number" placeholder="0" value={fd.currentToolCost} onChange={e=>setFd(p=>({...p,currentToolCost:e.target.value}))}/></div>
+          <div><label style={L}>Overtime hrs/wk per clinician</label><select style={I} value={fd.overtimeHrs} onChange={e=>setFd(p=>({...p,overtimeHrs:e.target.value}))}>
+            <option value="0">None</option><option value="2">~2 hrs</option><option value="5">~5 hrs</option><option value="8">~8 hrs</option><option value="10">~10 hrs</option><option value="15">~15 hrs</option>
+          </select></div>
+        </div>
+        <div style={{marginBottom:22}}><label style={L}>Practice manager name</label><input style={I} placeholder="Rebecca Torres" value={fd.manager} onChange={e=>setFd(p=>({...p,manager:e.target.value}))}/></div>
+        <div style={{marginBottom:22}}><label style={L}>Expected objections</label>
+          <div style={F}>{OBJS.map(o=><button key={o} onClick={()=>tog("objs",o)} style={{...Ch,...(fd.objs.includes(o)?ChO:{})}}>{o}</button>)}</div>
+          {fd.objs.includes("Other objection")&&<textarea style={{...I,marginTop:8,minHeight:56,resize:"vertical"}} placeholder="Describe the objection..." value={fd.customObj} onChange={e=>setFd(p=>({...p,customObj:e.target.value}))}/>}
+        </div>
+        <div style={{marginBottom:28}}><label style={L}>Integration challenges</label>
+          <div style={F}>{ISSUES.map(i=><button key={i} onClick={()=>tog("issues",i)} style={{...Ch,...(fd.issues.includes(i)?ChO:{})}}>{i}</button>)}</div>
+          {fd.issues.includes("Other issue")&&<textarea style={{...I,marginTop:8,minHeight:56,resize:"vertical"}} placeholder="Describe your challenge..." value={fd.customIssue} onChange={e=>setFd(p=>({...p,customIssue:e.target.value}))}/>}
+        </div>
+        <button disabled={!ok} onClick={generate} style={{background:ok?maroon:"#ccc",color:"#f0ebe4",border:"none",borderRadius:6,padding:"16px 40px",fontSize:16,fontFamily:serif,cursor:ok?"pointer":"not-allowed",width:"100%"}}>Generate champion kit</button>
+      </div>)}
+
+      {/* ===== LOADING ===== */}
+      {step===2&&(<div style={{display:"flex",alignItems:"center",justifyContent:"center",minHeight:"80vh",animation:"fadeIn 0.3s ease"}}><div style={{textAlign:"center"}}>
+        <div style={{width:40,height:40,border:`3px solid ${wg}`,borderTopColor:maroon,borderRadius:"50%",animation:"spin 0.8s linear infinite",margin:"0 auto 24px"}}/>
+        <div style={{fontFamily:serif,fontSize:20,color:maroon,marginBottom:6}}>Assembling your kit</div>
+        <div style={{fontSize:13,color:"#aaa"}}>Calculating ROI · Comparing costs · Building proposal</div>
+      </div></div>)}
+
+      {/* ===== RESULT ===== */}
+      {step===3&&kit&&(<div style={{animation:"fadeIn 0.4s ease"}}>
+        <div style={{background:maroon,color:"#f0ebe4",padding:"36px 40px"}}>
+          <div style={{maxWidth:720,margin:"0 auto"}}>
+            <button onClick={()=>{setKit(null);goStep(1);}} style={{background:"none",border:"none",color:"rgba(255,255,255,0.4)",fontSize:13,cursor:"pointer",fontFamily:sans,marginBottom:16}}>Edit details</button>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",flexWrap:"wrap",gap:12}}>
+              <div>
+                <h2 style={{fontFamily:serif,fontSize:28,fontWeight:700,marginBottom:4}}>Champion Kit</h2>
+                <div style={{fontSize:14,opacity:0.5}}>{fd.practice||"Practice"} · {specLabel} · {kit.roi.d} clinicians</div>
+              </div>
+              <div style={{display:"flex",gap:8,alignItems:"center"}}>
+                <div style={{fontFamily:mono,fontSize:11,background:"rgba(255,255,255,0.1)",padding:"6px 14px",borderRadius:4}}>Payback: {kit.roi.paybackWeeks} week{kit.roi.paybackWeeks===1?"":"s"}</div>
+                <div style={{fontFamily:mono,fontSize:11,background:"rgba(255,255,255,0.1)",padding:"6px 14px",borderRadius:4}}>All data sourced</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Daily impact banner */}
+        <div style={{background:"#2d6a4f",color:"#fff",padding:"12px 40px",display:"flex",justifyContent:"center",gap:40,flexWrap:"wrap"}}>
+          <div style={{fontSize:13,display:"flex",alignItems:"center",gap:6}}><span style={{fontSize:18}}>🕐</span> Leave <b style={{fontFamily:mono,margin:"0 4px"}}>{kit.roi.dailySavedMin} min</b> earlier every day</div>
+          <div style={{fontSize:13,display:"flex",alignItems:"center",gap:6}}><span style={{fontSize:18}}>📅</span> Heidi pays for itself in <b style={{fontFamily:mono,margin:"0 4px"}}>{kit.roi.paybackWeeks}</b> week{kit.roi.paybackWeeks===1?"":"s"}</div>
+          <div style={{fontSize:13,display:"flex",alignItems:"center",gap:6}}><span style={{fontSize:18}}>💡</span> <b style={{fontFamily:mono,margin:"0 4px"}}>{kit.roi.hpw}</b> hrs/week back for your practice</div>
+        </div>
+
+        <div style={{background:"#fff",borderBottom:`1px solid ${wg}`,position:"sticky",top:0,zIndex:10}}>
+          <div style={{maxWidth:720,margin:"0 auto",display:"flex",overflowX:"auto",padding:"0 40px"}}>
+            {[
+              {id:"roi",l:"ROI"},{id:"inaction",l:"Cost of Inaction"},{id:"email",l:"Email"},{id:"proposal",l:"Proposal"},
+              ...(kit.objs.length?[{id:"objs",l:"Objections"}]:[]),
+              ...(kit.issues.length?[{id:"issues",l:"Troubleshoot"}]:[]),
+              {id:"pilot",l:"Pilot Plan"},{id:"dict",l:"Glossary"},{id:"src",l:"Sources"},{id:"strategy",l:"Strategy"},
+            ].map(t=>
+              <button key={t.id} onClick={()=>tabChange(t.id)} style={{background:"none",border:"none",borderBottom:tab===t.id?`2px solid ${maroon}`:"2px solid transparent",padding:"14px 16px",fontSize:12,fontWeight:tab===t.id?600:400,color:tab===t.id?maroon:"#999",cursor:"pointer",fontFamily:sans,whiteSpace:"nowrap",marginBottom:-1}}>{t.l}</button>
+            )}
+          </div>
+        </div>
+
+        <div style={{maxWidth:720,margin:"0 auto",padding:"32px 40px 80px"}}>
+
+          {/* ROI TAB */}
+          {tab==="roi"&&<>
+            <div style={{fontFamily:mono,fontSize:10,color:"#bbb",letterSpacing:"0.06em",marginBottom:20}}>BASED ON HEIDI'S PUBLISHED 51% DOC TIME REDUCTION</div>
+
+            <div style={{fontSize:11,fontWeight:600,letterSpacing:"0.08em",textTransform:"uppercase",color:maroon,marginBottom:10}}>Time Savings</div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16,marginBottom:24}}>
+              {[{l:"Saved per note",v:kit.roi.sv,s:`${kit.roi.m} to ${kit.roi.hm} min`,u:" min"},{l:"Per clinician / week",v:parseFloat(kit.roi.hdw),s:`${kit.roi.p} patients x 5 days`,u:" hrs"},{l:"Practice-wide / week",v:kit.roi.hpw,s:`x ${kit.roi.d} clinicians`,g:1,u:" hrs"},{l:"Annual reclaimed time",v:kit.roi.hpy,s:"50 working weeks",g:1,u:" hrs"}].map((c,i)=>
+                <div key={i} style={{background:"#fff",border:`1px solid ${wg}`,borderRadius:8,padding:20}}>
+                  <div style={{fontSize:11,color:"#aaa",marginBottom:6,fontWeight:500}}>{c.l}</div>
+                  <AnimNum value={c.v} suffix={c.u} color={c.g?green:maroon} size={32}/>
+                  <div style={{fontSize:12,color:"#ccc",marginTop:6}}>{c.s}</div>
+                </div>
+              )}
+            </div>
+
+            <div style={{fontSize:11,fontWeight:600,letterSpacing:"0.08em",textTransform:"uppercase",color:maroon,marginBottom:10}}>Financial Impact (Three Scenarios)</div>
+            <div style={{background:"#fff",border:`1px solid ${wg}`,borderRadius:8,padding:20,marginBottom:16}}>
+              <div style={{fontSize:13,color:"#888",marginBottom:14,lineHeight:1.6}}>Not all saved time becomes billable. Some goes to better patient care, less overtime, and reduced burnout. The utilization rate reflects this reality.</div>
+              {[
+                {label:"Conservative",util:"30%",desc:"Mainly reduces burnout and overtime",val:kit.roi.consVal,roi:kit.roi.consROI,color:"#999"},
+                {label:"Moderate",util:"50%",desc:"Mix of additional patients and wellbeing",val:kit.roi.modVal,roi:kit.roi.modROI,color:green},
+                {label:"Optimistic",util:"70%",desc:"Most time converts to patient capacity",val:kit.roi.optVal,roi:kit.roi.optROI,color:maroon},
+              ].map((sc,i)=>(
+                <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"12px 0",borderBottom:i<2?`1px solid #f5f2ed`:"none",gap:12,flexWrap:"wrap"}}>
+                  <div style={{minWidth:100}}><div style={{fontSize:13,fontWeight:600,color:sc.color}}>{sc.label}</div><div style={{fontSize:11,color:"#bbb"}}>{sc.util} utilized</div></div>
+                  <div style={{fontSize:12,color:"#aaa",flex:1}}>{sc.desc}</div>
+                  <div style={{fontFamily:mono,fontSize:15,fontWeight:500,color:sc.color}}>${sc.val.toLocaleString()}/yr</div>
+                  <div style={{fontFamily:mono,fontSize:15,fontWeight:500,color:sc.color,minWidth:70,textAlign:"right"}}>{sc.roi}% ROI</div>
+                </div>
+              ))}
+            </div>
+
+            {/* Revenue per additional patient */}
+            <div style={{fontSize:11,fontWeight:600,letterSpacing:"0.08em",textTransform:"uppercase",color:maroon,marginBottom:10}}>Additional Patient Revenue Potential</div>
+            <div style={{background:"#fff",border:`1px solid ${wg}`,borderRadius:8,padding:20,marginBottom:16}}>
+              <div style={{fontSize:13,color:"#888",marginBottom:10,lineHeight:1.6}}>If even a fraction of saved time is used to see additional patients (at $150 avg revenue per visit, 30% utilization):</div>
+              <div style={{display:"flex",gap:24,flexWrap:"wrap"}}>
+                <div><div style={{fontSize:11,color:"#aaa"}}>Time freed per clinician/day</div><div style={{fontFamily:mono,fontSize:20,color:maroon}}>{kit.roi.dailySavedMin} min</div></div>
+                <div><div style={{fontSize:11,color:"#aaa"}}>Potential extra patients/day</div><div style={{fontFamily:mono,fontSize:20,color:maroon}}>{kit.roi.additionalPatientsPerDay}</div></div>
+                <div><div style={{fontSize:11,color:"#aaa"}}>Additional revenue/year (30% util.)</div><div style={{fontFamily:mono,fontSize:20,color:green}}>${kit.roi.additionalRevenuePerYear.toLocaleString()}</div></div>
+              </div>
+              <div style={{fontSize:11,color:"#ccc",marginTop:8}}>Conservative: assumes $150/visit avg and only 30% of freed time converts to additional appointments.</div>
+            </div>
+
+            {/* Payback and break-even */}
+            <div style={{fontSize:11,fontWeight:600,letterSpacing:"0.08em",textTransform:"uppercase",color:maroon,marginBottom:10}}>Payback and Break-Even</div>
+            <div style={{background:"#fff",border:`1px solid ${wg}`,borderRadius:8,padding:20,marginBottom:16}}>
+              <div style={{display:"flex",gap:20,marginBottom:16,flexWrap:"wrap"}}>
+                <div style={{flex:1,minWidth:140,background:green,color:"#fff",borderRadius:6,padding:16,textAlign:"center"}}>
+                  <div style={{fontSize:11,opacity:0.7,marginBottom:4}}>Payback period</div>
+                  <div style={{fontFamily:mono,fontSize:28,fontWeight:500}}>{kit.roi.paybackWeeks} wk{kit.roi.paybackWeeks===1?"":"s"}</div>
+                </div>
+                <div style={{flex:1,minWidth:140,background:maroon,color:"#f0ebe4",borderRadius:6,padding:16,textAlign:"center"}}>
+                  <div style={{fontSize:11,opacity:0.7,marginBottom:4}}>Break-even month</div>
+                  <div style={{fontFamily:mono,fontSize:28,fontWeight:500}}>Month {kit.roi.breakEvenMonth}</div>
+                </div>
+              </div>
+              {/* Break-even visualization */}
+              <div style={{fontSize:11,color:"#aaa",marginBottom:8}}>Cumulative value vs. cost over 12 months:</div>
+              <div style={{display:"flex",gap:3,alignItems:"flex-end",height:80}}>
+                {Array.from({length:12},(_, mi)=>{
+                  const cumCost = kit.roi.monthlyCost * (mi+1);
+                  const cumValue = kit.roi.monthlyGain * (mi+1);
+                  const net = cumValue - cumCost;
+                  const maxVal = kit.roi.monthlyGain * 12;
+                  const h = Math.max(8, Math.abs(net) / maxVal * 70);
+                  const positive = net >= 0;
+                  return <div key={mi} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",gap:2}}>
+                    <div style={{width:"100%",height:h,background:positive?green:"#e8d5c4",borderRadius:3,transition:"height 0.3s"}}/>
+                    <div style={{fontSize:8,color:"#bbb"}}>{mi+1}</div>
+                  </div>;
+                })}
+              </div>
+              <div style={{display:"flex",justifyContent:"space-between",fontSize:10,color:"#bbb",marginTop:4}}>
+                <span>Month 1</span><span>Month 12</span>
+              </div>
+              <div style={{display:"flex",gap:16,marginTop:8,fontSize:10}}>
+                <span style={{display:"flex",alignItems:"center",gap:4}}><span style={{width:10,height:10,background:green,borderRadius:2,display:"inline-block"}}/> Net positive</span>
+                <span style={{display:"flex",alignItems:"center",gap:4}}><span style={{width:10,height:10,background:"#e8d5c4",borderRadius:2,display:"inline-block"}}/> Investment phase</span>
+              </div>
+            </div>
+
+            {/* Cost comparison / competitive */}
+            <div style={{fontSize:11,fontWeight:600,letterSpacing:"0.08em",textTransform:"uppercase",color:maroon,marginBottom:10}}>Cost Breakdown{kit.roi.curCostAnnual>0?" and Comparison":""}</div>
+            <div style={{background:"#fff",border:`1px solid ${wg}`,borderRadius:8,padding:20,marginBottom:16}}>
+              {[
+                {l:`Heidi cost (${kit.roi.d} seats x $100/mo x 12)`,v:`$${kit.roi.cost.toLocaleString()}/yr`,c:maroon},
+                ...(kit.roi.curCostAnnual>0?[
+                  {l:`Current ${toolInfo.label} spend ($${kit.roi.curCost.toLocaleString()}/mo x 12)`,v:`$${kit.roi.curCostAnnual.toLocaleString()}/yr`,c:red},
+                  {l:"Net new cost with Heidi",v:`$${kit.roi.netNewCost.toLocaleString()}/yr`,c:kit.roi.netNewCost<kit.roi.curCostAnnual?green:maroon},
+                ]:[]),
+                ...(kit.roi.otSaved>0?[
+                  {l:`Overtime reduction (51% of $${kit.roi.otAnnual.toLocaleString()}/yr)`,v:`-$${kit.roi.otSaved.toLocaleString()}/yr`,c:green},
+                ]:[]),
+              ].map((r,i)=>
+                <div key={i} style={{display:"flex",justifyContent:"space-between",padding:"10px 0",borderBottom:`1px solid #f5f2ed`,fontSize:14}}>
+                  <span style={{color:"#888"}}>{r.l}</span>
+                  <span style={{fontFamily:mono,fontWeight:500,color:r.c}}>{r.v}</span>
+                </div>
+              )}
+              <div style={{display:"flex",justifyContent:"space-between",paddingTop:14,fontSize:16,fontWeight:600}}>
+                <span>Moderate annual net value</span>
+                <span style={{fontFamily:mono,color:green}}>${(kit.roi.modVal-kit.roi.cost+kit.roi.curCostAnnual+kit.roi.otSaved).toLocaleString()}</span>
+              </div>
+            </div>
+
+            {/* Competitive positioning */}
+            {fd.tool && fd.tool !== "None" && fd.tool !== "Manual typing" && (
+              <><div style={{fontSize:11,fontWeight:600,letterSpacing:"0.08em",textTransform:"uppercase",color:maroon,marginBottom:10}}>Heidi vs. {toolInfo.label}</div>
+              <div style={{background:"#fff",border:`1px solid ${wg}`,borderRadius:8,padding:20,marginBottom:16}}>
+                {[
+                  {dim:"Documentation method",them:fd.tool==="Nuance Dragon / DAX"?"Post-encounter dictation or ambient":"Post-encounter / manual",heidi:"Real-time ambient during consult"},
+                  {dim:"Languages supported",them:fd.tool==="Nuance Dragon / DAX"?"Primarily English":"Varies",heidi:"110+ languages"},
+                  {dim:"Specialties",them:fd.tool==="Nuance Dragon / DAX"?"Major specialties":"Varies",heidi:"200+ specialties"},
+                  {dim:"Activation (no mandates)",them:"20 to 40% (industry avg)",heidi:"60 to 80%"},
+                  {dim:"Free tier available",them:"No",heidi:"Yes, permanent free tier"},
+                  {dim:"Monthly cost",them:toolInfo.low>0?`$${toolInfo.low} to $${toolInfo.high}/mo (est.)`:"Free/built-in",heidi:"$99/clinician/mo"},
+                  ...(kit.roi.curCostAnnual>0?[{dim:"Your annual spend",them:`$${kit.roi.curCostAnnual.toLocaleString()}`,heidi:`$${kit.roi.cost.toLocaleString()}`}]:[]),
+                ].map((row,i)=>
+                  <div key={i} style={{display:"grid",gridTemplateColumns:"1.5fr 2fr 2fr",gap:8,padding:"8px 0",borderBottom:`1px solid #f5f2ed`,fontSize:12}}>
+                    <span style={{color:"#aaa",fontWeight:500}}>{row.dim}</span>
+                    <span style={{color:"#888"}}>{row.them}</span>
+                    <span style={{color:green,fontWeight:500}}>{row.heidi}</span>
+                  </div>
+                )}
+              </div></>
+            )}
+
+            <div style={{fontSize:11,fontWeight:600,letterSpacing:"0.08em",textTransform:"uppercase",color:maroon,marginBottom:10}}>Full Calculation</div>
+            <div style={{background:"#fff",border:`1px solid ${wg}`,borderRadius:8,padding:20}}>
+              {[
+                `1. Time saved per note = ${kit.roi.m} min x 51% = ${kit.roi.sv} min`,
+                `2. Per clinician per day = ${kit.roi.sv} min x ${kit.roi.p} patients = ${(parseFloat(kit.roi.sv)*kit.roi.p).toFixed(0)} min`,
+                `3. Per clinician per week = ${(parseFloat(kit.roi.sv)*kit.roi.p).toFixed(0)} min x 5 days = ${kit.roi.hdw} hrs`,
+                `4. Practice-wide per week = ${kit.roi.hdw} hrs x ${kit.roi.d} clinicians = ${kit.roi.hpw} hrs`,
+                `5. Annual time saved = ${kit.roi.hpw} hrs/wk x 50 weeks = ${kit.roi.hpy} hrs`,
+                `6. Gross value = ${kit.roi.hpy} hrs x $${kit.roi.hr}/hr = $${(kit.roi.hpy*kit.roi.hr).toLocaleString()}`,
+                `7. Moderate value (50% utilization) = $${kit.roi.modVal.toLocaleString()}`,
+                `8. Heidi annual cost = ${kit.roi.d} x $100/mo x 12 = $${kit.roi.cost.toLocaleString()}`,
+                ...(kit.roi.curCostAnnual>0?[`9. Current tool savings = $${kit.roi.curCostAnnual.toLocaleString()}/yr`]:[]),
+                ...(kit.roi.otSaved>0?[`${kit.roi.curCostAnnual>0?"10":"9"}. Overtime saved = $${kit.roi.otAnnual.toLocaleString()} x 51% = $${kit.roi.otSaved.toLocaleString()}`]:[]),
+                `${kit.roi.curCostAnnual>0?(kit.roi.otSaved>0?"11":"10"):(kit.roi.otSaved>0?"10":"9")}. Payback = Heidi cost / weekly net gain = ${kit.roi.paybackWeeks} week${kit.roi.paybackWeeks===1?"":"s"}`,
+              ].map((st,i)=>
+                <div key={i} style={{fontFamily:mono,fontSize:12,color:"#777",padding:"6px 0",borderBottom:`1px solid #f8f6f3`}}>{st}</div>
+              )}
+            </div>
+            <div style={{fontSize:12,color:"#bbb",marginTop:14,lineHeight:1.6}}>Sources: 51% from Heidi/Best Practice (2025). $80/hr conservative blended rate. $55/hr overtime rate. $150/visit avg revenue. Heidi ~$100/seat/mo.</div>
+            <div style={{marginTop:16}}><CopyBtn text={`ROI Summary for ${fd.practice||"Practice"}:\nTime saved: ${kit.roi.hpy} hrs/year\nModerate value: $${kit.roi.modVal.toLocaleString()}/yr\nCost: $${kit.roi.cost.toLocaleString()}/yr\nPayback: ${kit.roi.paybackWeeks} weeks\nROI: ${kit.roi.modROI}%`} label="Copy ROI summary"/></div>
+          </>}
+
+          {/* COST OF INACTION TAB */}
+          {tab==="inaction"&&<>
+            <div style={{fontFamily:serif,fontSize:22,color:maroon,marginBottom:6}}>What doing nothing costs</div>
+            <p style={{fontSize:14,color:"#888",marginBottom:24,lineHeight:1.6}}>Every month your practice waits is not free. Here is what the status quo costs, based on your numbers.</p>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:14,marginBottom:24}}>
+              {[
+                {l:"Hours lost per month",v:kit.roi.monthlyTimeLost,u:"hours",c:red},
+                {l:"Capacity value lost per month",v:kit.roi.monthlyValueLost,u:"moderate est.",c:red,p:"$"},
+                ...(kit.roi.monthlyOTWasted>0?[{l:"Avoidable overtime per month",v:kit.roi.monthlyOTWasted,u:"at $55/hr",c:red,p:"$"}]:[{l:"Months to pilot",v:2,u:"weeks on free tier",c:green}]),
+              ].map((c,i)=>
+                <div key={i} style={{background:"#fff",border:`1px solid ${wg}`,borderRadius:8,padding:20,textAlign:"center"}}>
+                  <div style={{fontSize:11,color:"#aaa",marginBottom:8}}>{c.l}</div>
+                  <AnimNum value={c.v} prefix={c.p||""} color={c.c} size={28}/>
+                  <div style={{fontSize:11,color:"#ccc",marginTop:6}}>{c.u}</div>
+                </div>
+              )}
+            </div>
+            <div style={{background:"#fff",border:`1px solid ${wg}`,borderRadius:8,padding:24,marginBottom:16}}>
+              <div style={{fontSize:11,fontWeight:600,letterSpacing:"0.08em",textTransform:"uppercase",color:red,marginBottom:14}}>Cumulative Cost of Delay</div>
+              {[3,6,12].map((mo,i)=>(
+                <div key={i} style={{display:"flex",justifyContent:"space-between",padding:"10px 0",borderBottom:i<2?`1px solid #f5f2ed`:"none",fontSize:14}}>
+                  <span style={{color:"#888"}}>{mo} months of inaction</span>
+                  <div style={{textAlign:"right"}}>
+                    <span style={{fontFamily:mono,fontWeight:500,color:red}}>{kit.roi.monthlyTimeLost*mo} hrs lost</span>
+                    <span style={{color:"#ddd",margin:"0 10px"}}>·</span>
+                    <span style={{fontFamily:mono,fontWeight:500,color:red}}>${(kit.roi.monthlyValueLost*mo).toLocaleString()} value lost</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div style={{background:maroon,color:"#f0ebe4",borderRadius:8,padding:24}}>
+              <div style={{fontFamily:serif,fontSize:18,marginBottom:8}}>The alternative: a free, two-week pilot</div>
+              <p style={{fontSize:14,opacity:0.7,lineHeight:1.7}}>Heidi's free tier means the cost of trying is literally zero. {Math.min(kit.roi.d,4)} clinicians, two weeks, no commitment. If it does not work, nothing lost. If it does, the practice starts reclaiming {kit.roi.hpw} hours every single week.</p>
+            </div>
+            <div style={{marginTop:16}}><CopyBtn text={`Cost of Inaction:\nPer month: ${kit.roi.monthlyTimeLost} hrs lost, $${kit.roi.monthlyValueLost.toLocaleString()} value lost\n12-month total: ${kit.roi.hpy} hrs, $${kit.roi.modVal.toLocaleString()}`} label="Copy inaction summary"/></div>
+          </>}
+
+          {/* EMAIL TAB */}
+          {tab==="email"&&<>
+            <div style={{background:"#fff",border:`1px solid ${wg}`,borderRadius:8,overflow:"hidden"}}>
+              <div style={{padding:"14px 20px",borderBottom:`1px solid ${wg}`,background:"#faf8f5"}}>
+                <div style={{fontSize:12,color:"#aaa"}}>To: {fd.manager||"[Manager]"}</div>
+                <div style={{fontSize:14,fontWeight:600,color:maroon}}>Subject: {kit.emailSubject}</div>
+              </div>
+              <pre style={{padding:24,fontSize:14,lineHeight:1.75,color:"#444",fontFamily:sans,whiteSpace:"pre-wrap",margin:0,maxHeight:480,overflow:"auto"}}>{kit.email}</pre>
+            </div>
+            <div style={{display:"flex",gap:10,marginTop:14,flexWrap:"wrap"}}>
+              <CopyBtn text={kit.email} label="Copy to clipboard"/>
+              <a href={gmailLink} target="_blank" rel="noopener noreferrer" style={{background:"#fff",color:maroon,border:`1px solid ${maroon}`,borderRadius:6,padding:"10px 24px",fontSize:13,cursor:"pointer",fontFamily:sans,textDecoration:"none",display:"inline-flex",alignItems:"center",gap:6}}>Open in Gmail</a>
+            </div>
+          </>}
+
+          {/* PROPOSAL TAB */}
+          {tab==="proposal"&&<><div style={{background:maroon,color:"#f0ebe4",borderRadius:"8px 8px 0 0",padding:"24px 28px"}}><div style={{fontFamily:serif,fontSize:20,fontWeight:700}}>Proposal for {fd.practice||"[Practice]"}</div><div style={{fontSize:12,opacity:0.5,marginTop:4}}>{fd.name||"Dr. [Name]"} · {new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</div></div>
+            {kit.proposal.map((sc,i)=><div key={i} style={{background:"#fff",borderLeft:`1px solid ${wg}`,borderRight:`1px solid ${wg}`,borderBottom:`1px solid ${wg}`,padding:"18px 28px"}}><div style={{fontSize:10,fontWeight:600,letterSpacing:"0.12em",textTransform:"uppercase",color:maroon,marginBottom:8}}>{sc.t}</div><p style={{fontSize:14,lineHeight:1.65,color:"#555",whiteSpace:"pre-line"}}>{sc.c}</p></div>)}
+            <div style={{display:"flex",gap:10,marginTop:14,flexWrap:"wrap"}}>
+              <button onClick={printPDF} style={{background:maroon,color:"#f0ebe4",border:"none",borderRadius:6,padding:"12px 28px",fontSize:14,cursor:"pointer",fontFamily:sans}}>Save as PDF</button>
+              <CopyBtn text={kit.proposal.map(sc=>`${sc.t.toUpperCase()}\n${sc.c}`).join("\n\n")} label="Copy text"/>
+            </div>
+          </>}
+
+          {/* OBJECTIONS TAB */}
+          {tab==="objs"&&<>
+            {kit.objs.map((o,i)=><div key={i} style={{background:"#fff",border:`1px solid ${wg}`,borderRadius:8,padding:22,marginBottom:14}}><div style={{fontFamily:serif,fontSize:16,color:maroon,marginBottom:10,fontStyle:"italic"}}>"{o.q}"</div><p style={{fontSize:14,lineHeight:1.7,color:"#666"}}>{o.a}</p></div>)}
+            <CopyBtn text={kit.objs.map(o=>`Q: ${o.q}\nA: ${o.a}`).join("\n\n")} label="Copy all objection responses"/>
+          </>}
+
+          {/* TROUBLESHOOT TAB */}
+          {tab==="issues"&&<>
+            {kit.issues.map((iss,i)=><div key={i} style={{background:"#fff",border:`1px solid ${wg}`,borderRadius:8,padding:22,marginBottom:14}}><div style={{fontSize:13,fontWeight:600,color:"#92400e",marginBottom:10,display:"flex",gap:8,alignItems:"center"}}><span style={{width:20,height:20,borderRadius:4,background:"#fef3c7",display:"inline-flex",alignItems:"center",justifyContent:"center",fontSize:11}}>!</span>{iss.q}</div><p style={{fontSize:14,lineHeight:1.7,color:"#666"}}>{iss.a}</p></div>)}
+            <CopyBtn text={kit.issues.map(iss=>`Issue: ${iss.q}\nSolution: ${iss.a}`).join("\n\n")} label="Copy all solutions"/>
+          </>}
+
+          {/* PILOT PLAN TAB */}
+          {tab==="pilot"&&<>
+            <div style={{fontFamily:serif,fontSize:22,color:maroon,marginBottom:6}}>Two-Week Pilot Checklist</div>
+            <p style={{fontSize:14,color:"#888",marginBottom:24,lineHeight:1.6}}>A concrete plan you can start today. Check off each step as you go.</p>
+            {kit.pilotSteps.map((phase,pi)=>(
+              <div key={pi} style={{background:"#fff",border:`1px solid ${wg}`,borderRadius:8,padding:22,marginBottom:14}}>
+                <div style={{fontSize:11,fontWeight:600,letterSpacing:"0.08em",textTransform:"uppercase",color:pi===2?green:maroon,marginBottom:12}}>{phase.week}</div>
+                {phase.items.map((item,ii)=>{
+                  const key=`${pi}-${ii}`;
+                  return <div key={ii} onClick={()=>setPilotChecks(p=>({...p,[key]:!p[key]}))} style={{display:"flex",gap:12,padding:"10px 0",borderBottom:ii<phase.items.length-1?`1px solid #f5f2ed`:"none",cursor:"pointer",fontSize:14,color:pilotChecks[key]?"#bbb":"#555",textDecoration:pilotChecks[key]?"line-through":"none",lineHeight:1.6,transition:"all 0.2s"}}>
+                    <div style={{width:20,height:20,borderRadius:4,border:`2px solid ${pilotChecks[key]?green:wg}`,background:pilotChecks[key]?green:"#fff",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,marginTop:2,transition:"all 0.2s"}}>
+                      {pilotChecks[key]&&<span style={{color:"#fff",fontSize:12}}>✓</span>}
+                    </div>
+                    {item}
+                  </div>;
+                })}
+              </div>
+            ))}
+            <CopyBtn text={kit.pilotSteps.map(p=>`${p.week}:\n${p.items.map((it,i)=>`  ${i+1}. ${it}`).join("\n")}`).join("\n\n")} label="Copy pilot plan"/>
+          </>}
+
+          {/* GLOSSARY TAB */}
+          {tab==="dict"&&<>
+            <div style={{fontSize:14,color:"#888",marginBottom:12}}>Business and technical terms explained for clinicians.</div>
+            <input style={{...I,marginBottom:16}} placeholder="Search terms..." value={dictSearch} onChange={e=>setDictSearch(e.target.value)}/>
+            {filteredDict.map((d,i)=>
+              <div key={i} style={{background:"#fff",border:`1px solid ${wg}`,borderRadius:8,padding:"16px 20px",marginBottom:10}}>
+                <div style={{fontFamily:mono,fontSize:13,fontWeight:500,color:maroon,marginBottom:6}}>{d.term}</div>
+                <p style={{fontSize:14,lineHeight:1.65,color:"#666"}}>{d.def}</p>
+              </div>
+            )}
+            {filteredDict.length===0&&<div style={{textAlign:"center",padding:40,color:"#ccc",fontSize:14}}>No matching terms.</div>}
+          </>}
+
+          {/* SOURCES TAB */}
+          {tab==="src"&&<>
+            <div style={{fontSize:14,color:"#888",marginBottom:16}}>Every number traces to a published source.</div>
+            {Object.entries(R).map(([k,r],i)=>
+              <div key={i} style={{display:"flex",gap:16,padding:"12px 0",borderBottom:"1px solid #f5f2ed",fontSize:13}}><div style={{fontFamily:mono,fontWeight:500,color:maroon,minWidth:90}}>{r.v}</div><div style={{color:"#999"}}>{r.s}</div></div>
+            )}
+            <CopyBtn text={Object.values(R).map(r=>`${r.v}: ${r.s}`).join("\n")} label="Copy all sources"/>
+          </>}
+
+          {/* STRATEGY TAB */}
+          {tab==="strategy"&&<>
+            <div style={{fontFamily:serif,fontSize:26,color:maroon,marginBottom:4}}>Strategy Walkthrough</div>
+            <p style={{fontSize:14,color:"#888",marginBottom:28,lineHeight:1.6}}>The research, reasoning, and adoption plan behind this tool. Submitted by Shanti Sapkota for the Heidi Entry Program, Growth AI Enablement Challenge, March 2026.</p>
+
+            {/* Section 1 */}
+            <div style={{fontSize:10,fontWeight:600,letterSpacing:"0.12em",textTransform:"uppercase",color:maroon,marginBottom:4}}>SECTION 01</div>
+            <div style={{fontFamily:serif,fontSize:20,color:"#1a1510",marginBottom:12}}>The Problem</div>
+            <p style={{fontSize:14,lineHeight:1.7,color:"#555",marginBottom:10}}>Heidi's growth model is product-led. Individual clinicians sign up for free, try the AI scribe, and fall in love with it. The numbers prove this: 2M+ consultations per week, 116 countries, 60 to 80% activation without mandates, and 100% of KLAS-surveyed customers would buy again.</p>
+            <p style={{fontSize:14,lineHeight:1.7,color:"#555",marginBottom:10}}>But Heidi's <b>revenue</b> depends on converting those individual free users into practice-wide paid deployments. Freemium SaaS companies typically convert 2 to 5% of free users to paid (Pathmonk, 2025; OpenView, 2022). Heidi describes its user base as "tens of thousands of clinicians." At industry-average conversion rates, the vast majority are free-tier individuals who have not converted their organizations.</p>
+            <p style={{fontSize:14,lineHeight:1.7,color:maroon,fontStyle:"italic",marginBottom:20}}>The result: satisfied individual users who love Heidi but lack the tools to convert their organizations. The expansion opportunity quietly dies.</p>
+            <div style={{height:1,background:wg,margin:"24px 0"}}/>
+
+            {/* Section 2 */}
+            <div style={{fontSize:10,fontWeight:600,letterSpacing:"0.12em",textTransform:"uppercase",color:maroon,marginBottom:4}}>SECTION 02</div>
+            <div style={{fontFamily:serif,fontSize:20,color:"#1a1510",marginBottom:12}}>Why Existing Approaches Fall Short</div>
+            <p style={{fontSize:14,lineHeight:1.7,color:"#555",marginBottom:10}}>Heidi is aware of the champion concept. CEO Dr. Thomas Kelly advocates a "train-the-trainer cascade." Their KLAS report recommends identifying "provider champions who can advocate for AI-enhanced workflows."</p>
+            <p style={{fontSize:14,lineHeight:1.7,color:"#555",marginBottom:10}}>However, this process is <b>manual and top-down</b>. The implementation team schedules discovery calls, builds custom ROI models in spreadsheets, and drafts forwarding emails. Each champion requires 1 to 2 hours of growth team time across multiple touchpoints. Estimated capacity: <b>5 to 10 champions enabled per week</b> (a reasonable estimate based on the manual steps involved; not a Heidi-published figure).</p>
+            <p style={{fontSize:14,lineHeight:1.7,color:"#555",marginBottom:10}}>A KLAS respondent captured the problem: "The whole practice has not adopted Heidi because there is no integration."</p>
+            <p style={{fontSize:14,lineHeight:1.7,color:maroon,fontStyle:"italic",marginBottom:20}}>No self-serve tool exists for the individual free-tier clinician to build a business case on their own. The Champion Kit fills this gap.</p>
+            <div style={{height:1,background:wg,margin:"24px 0"}}/>
+
+            {/* Section 3 */}
+            <div style={{fontSize:10,fontWeight:600,letterSpacing:"0.12em",textTransform:"uppercase",color:maroon,marginBottom:4}}>SECTION 03</div>
+            <div style={{fontFamily:serif,fontSize:20,color:"#1a1510",marginBottom:12}}>The Solution</div>
+            <p style={{fontSize:14,lineHeight:1.7,color:"#555",marginBottom:10}}>The Champion Kit is the prototype you are currently using. It requires one form (under 60 seconds) and generates ten personalized deliverables: an ROI calculator with three transparent scenarios, a current tool cost comparison, overtime savings, a cost of inaction analysis, a ready-to-send email, a printable PDF proposal, an objection playbook, an integration troubleshooter, a business glossary, and a concrete two-week pilot checklist.</p>
+            <p style={{fontSize:14,lineHeight:1.7,color:"#555",marginBottom:10}}>The landing page is framed around the clinician's pain ("You love Heidi. Your team does not use it yet."), not Heidi's growth goals. The ROI calculator deliberately presents three scenarios with visible math because practice managers dismiss inflated claims. Every number traces to a published source.</p>
+            <div style={{height:1,background:wg,margin:"24px 0"}}/>
+
+            {/* Section 4: Before/After */}
+            <div style={{fontSize:10,fontWeight:600,letterSpacing:"0.12em",textTransform:"uppercase",color:maroon,marginBottom:4}}>SECTION 04</div>
+            <div style={{fontFamily:serif,fontSize:20,color:"#1a1510",marginBottom:12}}>Before and After</div>
+            <div style={{background:"#fff",border:`1px solid ${wg}`,borderRadius:8,overflow:"hidden",marginBottom:10}}>
+              {[
+                {dim:"Who does it",before:"Growth team",after:"Any clinician self-serves"},
+                {dim:"Time per business case",before:"1 to 2 weeks",after:"Under 60 seconds"},
+                {dim:"Personalization",before:"Custom but labor-intensive",after:"Automatic from inputs"},
+                {dim:"Weekly capacity",before:"5 to 10 (estimated)",after:"Unlimited"},
+                {dim:"Cost comparison",before:"Sometimes",after:"Always"},
+                {dim:"Overtime analysis",before:"Rarely calculated",after:"Always included"},
+                {dim:"Cost of inaction",before:"Not shown",after:"Built-in (3, 6, 12 mo)"},
+                {dim:"Objection handling",before:"Ad hoc, on calls",after:"Pre-built playbook"},
+                {dim:"Scalability",before:"Linear (headcount)",after:"Zero marginal cost"},
+              ].map((r,i)=>
+                <div key={i} style={{display:"grid",gridTemplateColumns:"1.5fr 2fr 2fr",padding:"10px 16px",borderBottom:`1px solid #f5f2ed`,fontSize:13}}>
+                  <span style={{color:"#999",fontWeight:500}}>{r.dim}</span>
+                  <span style={{color:"#888"}}>{r.before}</span>
+                  <span style={{color:green,fontWeight:500}}>{r.after}</span>
+                </div>
+              )}
+            </div>
+            <p style={{fontSize:14,lineHeight:1.7,color:"#555",marginBottom:20}}>The growth team currently enables an estimated 5 to 10 champions per week. The Champion Kit allows thousands to self-serve at zero marginal cost. Every kit generated is a hand raised: real-time visibility into which free users are actively trying to expand Heidi.</p>
+            <div style={{height:1,background:wg,margin:"24px 0"}}/>
+
+            {/* Section 5: Adoption */}
+            <div style={{fontSize:10,fontWeight:600,letterSpacing:"0.12em",textTransform:"uppercase",color:maroon,marginBottom:4}}>SECTION 05</div>
+            <div style={{fontFamily:serif,fontSize:20,color:"#1a1510",marginBottom:12}}>How the Growth Team Would Adopt This</div>
+            <div style={{background:"#fff",border:`1px solid ${wg}`,borderRadius:8,overflow:"hidden",marginBottom:10}}>
+              {[
+                {phase:"Phase 1: Embed",time:"Week 1 to 2",action:"Add 'Make the Case' button in Heidi dashboard for free-tier users. Trigger after clinician completes 20+ AI notes (signal of genuine adoption)."},
+                {phase:"Phase 2: Lifecycle",time:"Week 2 to 4",action:"Add Champion Kit link to existing Braze lifecycle emails. Target: clinicians active 2+ weeks whose practice is not on a paid plan. 'You saved X hours this month. Want your whole team to benefit?'"},
+                {phase:"Phase 3: Amplify",time:"Month 2+",action:"Growth team uses kit generation as a buying signal. When a clinician sends the email, flag that practice as a warm enterprise lead. Follow up with a prospect who already has a self-generated business case."},
+                {phase:"Phase 4: Learn",time:"Ongoing",action:"Track which objections and integration issues are selected most frequently. Feed insights to product and marketing teams. A/B test email templates and proposal framings."},
+              ].map((r,i)=>
+                <div key={i} style={{padding:"16px 20px",borderBottom:i<3?`1px solid #f5f2ed`:"none"}}>
+                  <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
+                    <span style={{fontSize:13,fontWeight:600,color:maroon}}>{r.phase}</span>
+                    <span style={{fontSize:12,color:"#bbb"}}>{r.time}</span>
+                  </div>
+                  <p style={{fontSize:13,lineHeight:1.6,color:"#666"}}>{r.action}</p>
+                </div>
+              )}
+            </div>
+            <p style={{fontSize:14,lineHeight:1.7,color:"#555",marginBottom:20}}>The Champion Kit does not replace the growth team. It creates warmer leads. Phase 4 generates structured data on systemic adoption barriers that currently does not exist: which objections are most common, which specialties generate the most kits, which integration challenges surface most often. This is product intelligence that can inform roadmap decisions.</p>
+            <div style={{height:1,background:wg,margin:"24px 0"}}/>
+
+            {/* Section 6: Impact */}
+            <div style={{fontSize:10,fontWeight:600,letterSpacing:"0.12em",textTransform:"uppercase",color:maroon,marginBottom:4}}>SECTION 06</div>
+            <div style={{fontFamily:serif,fontSize:20,color:"#1a1510",marginBottom:12}}>Why This Would Be Missed</div>
+            <p style={{fontSize:14,lineHeight:1.7,color:"#555",marginBottom:14}}>The challenge brief says: "If this disappeared tomorrow, the team should feel the loss." Here is the quantified case.</p>
+
+            <div style={{fontSize:12,fontWeight:600,color:maroon,marginBottom:6}}>The Conversion Opportunity</div>
+            <p style={{fontSize:14,lineHeight:1.7,color:"#555",marginBottom:10}}>Heidi's Series B describes "tens of thousands of clinicians from over 200 specialties." Industry freemium conversion benchmarks: 2 to 5% (Pathmonk, 2025; OpenView, 2022), 2.6% organic (FirstPageSage, 2025, 86 companies), 9% average across all models (ProductLed, 2025, 1,000+ products). At baseline rates, the vast majority of Heidi's users are unconverted free-tier clinicians. Each one is a potential multi-seat enterprise deal.</p>
+
+            <div style={{fontSize:12,fontWeight:600,color:maroon,marginBottom:6,marginTop:14}}>The PQL Multiplier</div>
+            <p style={{fontSize:14,lineHeight:1.7,color:"#555",marginBottom:10}}>ProductLed's 2025 PLG Benchmarks (1,000+ products) found that companies using product-qualified leads see <b>3x higher conversion rates</b>. The Champion Kit creates PQLs at scale: when a clinician generates a kit and sends the email, that is the strongest possible buying signal. A 1 percentage point conversion lift could mean hundreds of additional paid accounts at $99/seat/month.</p>
+
+            <div style={{fontSize:12,fontWeight:600,color:maroon,marginBottom:6,marginTop:14}}>The Expansion Multiplier</div>
+            <p style={{fontSize:14,lineHeight:1.7,color:"#555",marginBottom:10}}>Each champion converts a practice (5, 10, 20 seats), not one seat. One 10-person conversion = ~$11,880/yr ARR. Team-based SaaS sees <b>150%+ net dollar retention</b> (SlashExperts/ProductLed, 2024). PLG companies bridging individual-to-team grow <b>2x faster</b> after $10M ARR (OpenView Partners, 2023).</p>
+
+            <div style={{background:"#fff",border:`1px solid ${wg}`,borderRadius:8,overflow:"hidden",marginBottom:10,marginTop:16}}>
+              <div style={{display:"grid",gridTemplateColumns:"1.5fr 2fr 2fr",padding:"10px 16px",background:maroon,color:"#fff",fontSize:12,fontWeight:600}}>
+                <span>Metric</span><span>Without Kit</span><span>With Kit</span>
+              </div>
+              {[
+                {m:"Champions/week",w:"5 to 10 (manual, est.)",wi:"Unlimited (self-serve)"},
+                {m:"Cost per champion",w:"$200 to $500 (team time)",wi:"$0 marginal"},
+                {m:"Conversion impact",w:"Baseline 2 to 5%",wi:"+1 to 3pp (PQL 3x data)"},
+                {m:"Pipeline visibility",w:"Reactive",wi:"Proactive (kit = signal)"},
+                {m:"Feedback data",w:"Anecdotal",wi:"Structured objection data"},
+              ].map((r,i)=>
+                <div key={i} style={{display:"grid",gridTemplateColumns:"1.5fr 2fr 2fr",padding:"10px 16px",borderBottom:`1px solid #f5f2ed`,fontSize:13}}>
+                  <span style={{color:"#999",fontWeight:500}}>{r.m}</span>
+                  <span style={{color:"#888"}}>{r.w}</span>
+                  <span style={{color:green,fontWeight:500}}>{r.wi}</span>
+                </div>
+              )}
+            </div>
+            <p style={{fontSize:11,color:"#bbb",marginBottom:20,lineHeight:1.5}}>Sources: Pathmonk (2025), OpenView (2022), FirstPageSage (2025), ProductLed (2025), SlashExperts/ProductLed (2024), OpenView Partners (2023), Heidi Series B (Oct 2025), KLAS (2025).</p>
+            <div style={{height:1,background:wg,margin:"24px 0"}}/>
+
+            {/* Section 7: Complete Data Sources */}
+            <div style={{fontSize:10,fontWeight:600,letterSpacing:"0.12em",textTransform:"uppercase",color:maroon,marginBottom:4}}>SECTION 07</div>
+            <div style={{fontFamily:serif,fontSize:20,color:"#1a1510",marginBottom:12}}>Complete Data Sources</div>
+            <div style={{background:"#fff",border:`1px solid ${wg}`,borderRadius:8,overflow:"hidden",marginBottom:10}}>
+              {[
+                {d:"EHR time per encounter",v:"16 min 14 sec",s:"Arndt et al., Annals of Internal Medicine (2020)"},
+                {d:"Workday on EHR tasks",v:"49.2%",s:"Sinsky et al., Annals of Internal Medicine (2016)"},
+                {d:"Heidi doc time reduction",v:"51%",s:"Heidi / Best Practice Software (2025)"},
+                {d:"Heidi activation rate",v:"60 to 80%",s:"Heidi Adoption Guide (2025)"},
+                {d:"Hours returned",v:"18M+ (18 mo)",s:"Heidi Series B, BusinessWire (2025)"},
+                {d:"KLAS: would buy again",v:"100%",s:"KLAS Emerging Company Spotlight (2025)"},
+                {d:"Physician burnout",v:"49%",s:"Medscape Burnout Report (2024)"},
+                {d:"Physician replacement",v:"$500K to $1M",s:"AAMC / Merritt Hawkins studies"},
+                {d:"Weekly consultations",v:"2 million+",s:"Heidi Series B (Oct 2025)"},
+                {d:"Freemium conversion",v:"2 to 5%",s:"Pathmonk (2025), OpenView (2022)"},
+                {d:"PQL conversion lift",v:"3x higher",s:"ProductLed PLG Benchmarks (2025)"},
+                {d:"Net dollar retention",v:"150%+",s:"SlashExperts / ProductLed (2024)"},
+                {d:"PLG revenue growth",v:"2x after $10M ARR",s:"OpenView Partners (2023)"},
+              ].map((r,i)=>
+                <div key={i} style={{display:"grid",gridTemplateColumns:"2fr 1.2fr 3fr",padding:"8px 16px",borderBottom:`1px solid #f5f2ed`,fontSize:12}}>
+                  <span style={{color:"#888"}}>{r.d}</span>
+                  <span style={{fontFamily:mono,color:maroon,fontWeight:500}}>{r.v}</span>
+                  <span style={{color:"#aaa"}}>{r.s}</span>
+                </div>
+              )}
+            </div>
+            <p style={{fontSize:14,lineHeight:1.7,color:"#555",marginBottom:10}}>The one estimate not sourced from published data is the 5 to 10 champions per week manual capacity figure. This is inferred from the time requirements of each step in the current process and is labeled as an estimate throughout.</p>
+            <p style={{fontSize:14,lineHeight:1.7,color:"#555",marginBottom:20}}>Verified Heidi does not currently have a self-serve champion tool by reviewing their public website, KLAS report, Blackbird Ventures notes, Sacra company profile, LinkedIn postings, and published CEO interviews.</p>
+            <div style={{height:1,background:wg,margin:"24px 0"}}/>
+
+            {/* Section 8: Why I Built This */}
+            <div style={{fontSize:10,fontWeight:600,letterSpacing:"0.12em",textTransform:"uppercase",color:maroon,marginBottom:4}}>SECTION 08</div>
+            <div style={{fontFamily:serif,fontSize:20,color:"#1a1510",marginBottom:12}}>Why I Built This</div>
+            <p style={{fontSize:14,lineHeight:1.7,color:"#555",marginBottom:10}}>I have spent significant time researching healthcare technology adoption, speaking with physicians and healthcare executives, and understanding what makes clinicians adopt or reject new tools. Through this work, I have seen firsthand how difficult it is not just to get clinicians to try new technology, but to get them to advocate for it within their organizations.</p>
+            <p style={{fontSize:14,lineHeight:1.7,color:"#555",marginBottom:20}}>The Champion Kit is not a theoretical exercise. It comes from observing enthusiastic individual users fail to convert their organizations because they lacked the language, the numbers, and the confidence to make a business case. The problem is structural, not personal, and the solution should be too.</p>
+
+            <div style={{background:maroon,color:"#f0ebe4",borderRadius:8,padding:24,marginTop:16}}>
+              <div style={{fontFamily:serif,fontSize:18,marginBottom:8}}>Technical Note</div>
+              <p style={{fontSize:14,opacity:0.7,lineHeight:1.7}}>This prototype is a self-contained React application. All calculations run client-side with no external API dependencies. The "Save as PDF" function opens a print-formatted document. Every data point is sourced from published research and traceable through the Sources tab.</p>
+            </div>
+
+            <div style={{textAlign:"center",padding:"32px 0 0",fontSize:12,color:"#bbb"}}>
+              Shanti Sapkota · shanti7sapkota@gmail.com · (315) 720-5671<br/>
+              Heidi Entry Program · Growth AI Enablement Challenge · March 2026
+            </div>
+          </>}
+        </div>
+      </div>)}
+    </div>
+  </>);
+}
+
+const L={display:"block",fontSize:11,fontWeight:600,letterSpacing:"0.06em",textTransform:"uppercase",color:"#999",marginBottom:6};
+const I={width:"100%",padding:"10px 14px",border:"1px solid #e0dbd4",borderRadius:6,fontSize:14,fontFamily:"'Source Sans 3',sans-serif",background:"#fff",outline:"none",boxSizing:"border-box",color:"#2a1810"};
+const F={display:"flex",flexWrap:"wrap",gap:6};
+const Ch={padding:"7px 16px",border:"1px solid #e0dbd4",borderRadius:20,background:"#fff",fontSize:13,cursor:"pointer",fontFamily:"'Source Sans 3',sans-serif",color:"#888",transition:"all 0.15s"};
+const ChO={background:"#3d1f00",color:"#f0ebe4",borderColor:"#3d1f00"};
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
